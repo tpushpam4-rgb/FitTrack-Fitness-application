@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack — Weight & Nutrition</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .wellness-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.25rem;margin-bottom:2rem}
+    .wellness-form{display:grid;gap:.8rem}.wellness-form label{display:grid;gap:.35rem;color:var(--text-2);font-size:.9rem}
+    .wellness-form input,.wellness-form textarea{width:100%;padding:.75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text)}
+    .wellness-table{width:100%;border-collapse:collapse}.wellness-table th,.wellness-table td{text-align:left;padding:.7rem;border-bottom:1px solid var(--border);font-size:.9rem}
+    .table-wrap{overflow-x:auto}.muted{color:var(--text-2)}
+  </style>
+</head>
+<body>
+<nav class="navbar" id="nav"></nav>
+<main class="page">
+  <header class="page-header fade-in"><h1>WEIGHT & <span>NUTRITION</span></h1><p>Track your body-weight trend and daily food intake. Values are saved to your FitTrack database.</p></header>
+  <section class="wellness-grid">
+    <div class="card">
+      <h3 class="section-title">Log your weight</h3>
+      <form id="weight-form" class="wellness-form">
+        <label>Weight (kg)<input id="weight-kg" type="number" min="20" max="400" step="0.1" placeholder="e.g. 58.0" required /></label>
+        <label>Notes (optional)<textarea id="weight-notes" rows="2" maxlength="500" placeholder="Morning weight, before breakfast..."></textarea></label>
+        <button class="btn btn--primary" type="submit">Save weight</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3 class="section-title">Log food / nutrition</h3>
+      <form id="nutrition-form" class="wellness-form">
+        <label>Food name<input id="food-name" maxlength="120" placeholder="e.g. Oats with milk" required /></label>
+        <label>Calories (kcal)<input id="food-calories" type="number" min="0" max="20000" step="1" required /></label>
+        <label>Protein (g)<input id="food-protein" type="number" min="0" max="1000" step="0.1" required /></label>
+        <label>Carbohydrates (g)<input id="food-carbs" type="number" min="0" max="2000" step="0.1" required /></label>
+        <label>Fat (g)<input id="food-fat" type="number" min="0" max="1000" step="0.1" required /></label>
+        <button class="btn btn--primary" type="submit">Save food</button>
+      </form>
+    </div>
+  </section>
+  <section class="card" style="margin-bottom:1.25rem">
+    <h3 class="section-title">Nutrition totals from logged foods</h3>
+    <div class="grid-4">
+      <div><div class="card__label">Calories</div><div class="card__value" id="total-calories">0</div><div class="card__sub">kcal logged</div></div>
+      <div><div class="card__label">Protein</div><div class="card__value" id="total-protein">0 g</div></div>
+      <div><div class="card__label">Carbs</div><div class="card__value" id="total-carbs">0 g</div></div>
+      <div><div class="card__label">Fat</div><div class="card__value" id="total-fat">0 g</div></div>
+    </div>
+    <p class="muted" style="margin-top:.75rem">Totals include all saved entries, not just today. Food values are user-entered estimates.</p>
+  </section>
+  <section class="wellness-grid">
+    <div class="card"><h3 class="section-title">Weight history</h3><div class="table-wrap"><table class="wellness-table"><thead><tr><th>Date</th><th>Weight</th><th>Notes</th></tr></thead><tbody id="weight-rows"><tr><td colspan="3">Loading…</td></tr></tbody></table></div></div>
+    <div class="card"><h3 class="section-title">Food history</h3><div class="table-wrap"><table class="wellness-table"><thead><tr><th>Food</th><th>kcal</th><th>P / C / F (g)</th></tr></thead><tbody id="nutrition-rows"><tr><td colspan="3">Loading…</td></tr></tbody></table></div></div>
+  </section>
+</main>
+<script src="app.js"></script>
+<script>
+  if (!Auth.require()) throw new Error('Redirecting');
+  UI.renderNav('wellness.html');
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dateText = value => value ? new Date(value).toLocaleString() : '—';
+  async function refresh() {
+    try {
+      const [weights, foods] = await Promise.all([api('/api/weight'), api('/api/nutrition')]);
+      document.getElementById('weight-rows').innerHTML = weights.length ? weights.map(w => `<tr><td>${esc(dateText(w.loggedAt))}</td><td>${Number(w.weightKg).toFixed(1)} kg</td><td>${esc(w.notes || '—')}</td></tr>`).join('') : '<tr><td colspan="3">No weight entries yet.</td></tr>';
+      document.getElementById('nutrition-rows').innerHTML = foods.length ? foods.map(f => `<tr><td>${esc(f.foodName)}</td><td>${Number(f.calories)}</td><td>${Number(f.proteinGrams).toFixed(1)} / ${Number(f.carbsGrams).toFixed(1)} / ${Number(f.fatGrams).toFixed(1)}</td></tr>`).join('') : '<tr><td colspan="3">No food entries yet.</td></tr>';
+      document.getElementById('total-calories').textContent = foods.reduce((s,f)=>s+Number(f.calories||0),0).toLocaleString();
+      document.getElementById('total-protein').textContent = foods.reduce((s,f)=>s+Number(f.proteinGrams||0),0).toFixed(1)+' g';
+      document.getElementById('total-carbs').textContent = foods.reduce((s,f)=>s+Number(f.carbsGrams||0),0).toFixed(1)+' g';
+      document.getElementById('total-fat').textContent = foods.reduce((s,f)=>s+Number(f.fatGrams||0),0).toFixed(1)+' g';
+    } catch (e) { UI.toast(e.message || 'Could not load wellness records', 'error'); }
+  }
+  document.getElementById('weight-form').addEventListener('submit', async e => {
+    e.preventDefault(); const button=e.currentTarget.querySelector('button'); UI.btnLoading(button,true);
+    try { await api('/api/weight','POST',{weightKg:Number(document.getElementById('weight-kg').value),notes:document.getElementById('weight-notes').value.trim()}); e.currentTarget.reset(); UI.toast('Weight saved'); await refresh(); }
+    catch(err){UI.toast(err.message || 'Could not save weight','error');} finally{UI.btnLoading(button,false);}
+  });
+  document.getElementById('nutrition-form').addEventListener('submit', async e => {
+    e.preventDefault(); const button=e.currentTarget.querySelector('button'); UI.btnLoading(button,true);
+    const payload={foodName:document.getElementById('food-name').value.trim(),calories:Number(document.getElementById('food-calories').value),proteinGrams:Number(document.getElementById('food-protein').value),carbsGrams:Number(document.getElementById('food-carbs').value),fatGrams:Number(document.getElementById('food-fat').value)};
+    try { await api('/api/nutrition','POST',payload); e.currentTarget.reset(); UI.toast('Nutrition entry saved'); await refresh(); }
+    catch(err){UI.toast(err.message || 'Could not save food','error');} finally{UI.btnLoading(button,false);}
+  });
+  refresh();
+</script>
+</body>
+</html>
