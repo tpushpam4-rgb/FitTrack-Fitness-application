@@ -94,7 +94,6 @@ Hibernate creates or updates tables for users, activities, recommendations, weig
 
 ## Attribution and licence
 
-This project is adapted from [Fitness-tracker by sudhanshu-chauhan18](https://github.com/sudhanshu-chauhan18/Fitness-tracker). Review and comply with the original repository's licence and attribution requirements before redistributing or submitting the adapted project. Make sure your submission accurately describes your own changes.
 
 ### Assigning an administrator locally
 
