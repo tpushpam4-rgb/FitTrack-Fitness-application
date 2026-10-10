@@ -93,7 +93,16 @@ For authenticated API requests, send `Authorization: Bearer <token>`.
 Hibernate creates or updates tables for users, activities, recommendations, weight entries, and nutrition entries (`spring.jpa.hibernate.ddl-auto=update`). Back up data before changing entity models.
 
 ## Attribution and licence
+## Attribution and Licence
 
+FitTrack is a fitness tracking web application adapted from
+an existing project and further developed for a GUVI project review.
+
+Technologies used include Java, Spring Boot, MySQL,
+HTML, CSS, and JavaScript.
+
+Original project attribution is retained in accordance
+with the original project's licence.
 
 ### Assigning an administrator locally
 
