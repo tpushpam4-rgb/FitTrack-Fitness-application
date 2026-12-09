@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>FitTrack — Admin</title><link rel="stylesheet" href="styles.css"><style>.table-wrap{overflow-x:auto}.admin-table{width:100%;border-collapse:collapse}.admin-table th,.admin-table td{text-align:left;padding:.8rem;border-bottom:1px solid var(--border)}</style></head>
+<body>
+<nav class="navbar" id="nav"></nav>
+<main class="page"><header class="page-header"><h1>ADMIN <span>DASHBOARD</span></h1><p>View registered FitTrack accounts.</p></header>
+<section class="card"><h3 class="section-title">Registered users</h3><div class="table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead><tbody id="users"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></section></main>
+<script src="app.js"></script><script>
+if (!Auth.require()) throw new Error('Redirecting');
+if (Auth.user()?.role !== 'ADMIN') { UI.toast('Administrator access required','error'); setTimeout(()=>location.href='dashboard.html',700); throw new Error('Forbidden'); }
+UI.renderNav('admin.html');
+(async()=>{try{const users=await UserAPI.getAdminsUsers();document.getElementById('users').innerHTML=users.length?users.map(u=>`<tr><td>${[u.firstName,u.lastName].filter(Boolean).join(' ')||'—'}</td><td>${String(u.email||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</td><td>${u.role||'USER'}</td><td>${u.createdAt?new Date(u.createdAt).toLocaleDateString():'—'}</td></tr>`).join(''):'<tr><td colspan="4">No users found.</td></tr>';}catch(e){UI.toast(e.message||'Unable to load users','error');document.getElementById('users').innerHTML='<tr><td colspan="4">Could not load users.</td></tr>';}})();
+</script></body></html>
