@@ -45,11 +45,14 @@ Set `DB_USERNAME` and `DB_PASSWORD` as environment variables before running. The
 
 Optional environment variables:
 
-- `DB_URL` — JDBC URL (default `jdbc:mysql://localhost:3306/fittrack_db?...`)
-- `DB_USERNAME` — database username (default `root`)
+
+
+- `DB_URL` — JDBC URL (default jdbc:mysql://localhost:3306/fittrack_db?...)
+- `DB_USERNAME` — database username (default root)
 - `DB_PASSWORD` — database password (required)
-- `JWT_SECRET_BASE64` — required Base64-encoded secret for signing tokens (must decode to at least 32 random bytes)
-- `JWT_EXPIRATION_MS` — token lifetime in milliseconds (default 172800000)\n- `CORS_ALLOWED_ORIGINS` — comma-separated exact frontend origins (default `http://localhost:8080`)
+- `JWT_SECRET_BASE64` — required Base64-encoded secret for signing tokens.
+- `JWT_EXPIRATION_MS` — token lifetime in milliseconds (default 172800000)
+- `CORS_ALLOWED_ORIGINS` — comma-separated exact frontend origins (default http://localhost:8080)
 
 Generate a strong JWT signing secret in PowerShell and set it for the current terminal:
 
